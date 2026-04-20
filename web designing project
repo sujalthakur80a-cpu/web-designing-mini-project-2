@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FitZone Store – Gym Equipment & Protein</title>
+<style>
+  /* ===== RESET & ROOT ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --accent2: #ff4d00;
+    --white: #f5f5f5;
+    --gray: #888;
+    --font-head: 'Georgia', serif;
+    --font-body: 'Courier New', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { text-decoration: none; color: inherit; }
+  img { display: block; max-width: 100%; }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: sticky; top: 0; z-index: 999;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 20px; }
+  #cart-btn {
+    background: var(--accent);
+    color: var(--black);
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    position: relative;
+    transition: background .2s;
+  }
+  #cart-btn:hover { background: #d4eb00; }
+  #cart-count {
+    position: absolute; top:-6px; right:-6px;
+    background: var(--accent2); color: #fff;
+    font-size: 10px; font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 92vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 40px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(232,255,0,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,77,0,0.06) 0%, transparent 50%),
+      var(--black);
+  }
+  #hero::before {
+    content:'';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent); border: 1px solid var(--accent);
+    padding: 4px 14px; margin-bottom: 28px; display: inline-block;
+    animation: fadeUp .6s ease both;
+  }
+  #hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(52px, 9vw, 120px);
+    line-height: .92;
+    letter-spacing: -4px;
+    margin-bottom: 28px;
+    animation: fadeUp .7s .1s ease both;
+  }
+  #hero h1 em { font-style: italic; color: var(--accent); }
+  #hero p {
+    max-width: 520px;
+    color: var(--gray);
+    font-size: 15px;
+    margin-bottom: 40px;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation: fadeUp .7s .3s ease both; }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    padding: 14px 36px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    border-radius: 2px;
+    transition: transform .15s, background .2s;
+  }
+  .btn-primary:hover { background: #d4eb00; transform: translateY(-2px); }
+  .btn-outline {
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 14px 36px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    border-radius: 2px;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-stats {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 60px;
+    animation: fadeUp .7s .5s ease both;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+
+  /* ===== SECTION COMMON ===== */
+  section { padding: 80px 40px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: -1px;
+    margin-bottom: 48px;
+  }
+
+  /* ===== CATEGORY STRIP ===== */
+  #categories { background: var(--dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .cat-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cat-pill {
+    padding: 10px 24px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: var(--accent);
+    color: var(--black);
+    border-color: var(--accent);
+  }
+
+  /* ===== PRODUCTS GRID ===== */
+  #products { background: var(--black); }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .product-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform .2s, border-color .2s;
+    position: relative;
+  }
+  .product-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .product-img {
+    width: 100%; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    background: linear-gradient(135deg, #1a1a1a, #222);
+    position: relative;
+    overflow: hidden;
+  }
+  .product-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 60%, rgba(232,255,0,0.07), transparent 70%);
+  }
+  .badge {
+    position: absolute; top: 12px; left: 12px;
+    font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 2px;
+    z-index: 1;
+  }
+  .badge-new { background: var(--accent); color: var(--black); }
+  .badge-hot { background: var(--accent2); color: #fff; }
+  .badge-sale { background: #7c3aed; color: #fff; }
+  .product-info { padding: 18px; }
+  .product-cat { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
+  .product-name { font-family: var(--font-head); font-size: 17px; font-weight: 700; margin-bottom: 8px; line-height: 1.2; }
+  .product-desc { font-size: 12px; color: var(--gray); margin-bottom: 14px; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--accent); }
+  .product-price s { font-size: 13px; color: var(--gray); margin-left: 6px; font-style: normal; }
+  .add-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 8px 16px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    border-radius: 2px;
+    transition: all .2s;
+  }
+  .add-btn:hover { background: var(--accent); color: var(--black); }
+
+  /* ===== MARQUEE ===== */
+  .marquee-wrap {
+    background: var(--accent);
+    color: var(--black);
+    padding: 12px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-inner {
+    display: inline-block;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-inner span {
+    font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    margin: 0 32px;
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ===== FEATURED BANNER ===== */
+  #feature-banner {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .banner-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .banner-left {
+    padding: 60px;
+    border-right: 1px solid var(--border);
+  }
+  .banner-right {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 120px;
+    background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+    min-height: 300px;
+  }
+  .banner-left h2 { font-family: var(--font-head); font-size: 36px; margin-bottom: 16px; }
+  .banner-left p { color: var(--gray); margin-bottom: 28px; line-height: 1.7; }
+  .highlight { color: var(--accent); }
+
+  /* ===== ABOUT / WHY US ===== */
+  #why { background: var(--black); }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .why-card {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: border-color .2s;
+  }
+  .why-card:hover { border-color: var(--accent); }
+  .why-icon { font-size: 32px; margin-bottom: 14px; }
+  .why-title { font-family: var(--font-head); font-size: 18px; margin-bottom: 8px; }
+  .why-text { font-size: 12px; color: var(--gray); line-height: 1.6; }
+
+  /* ===== TESTIMONIALS ===== */
+  #testimonials { background: var(--dark); border-top: 1px solid var(--border); }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .testi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 28px;
+    border-radius: 4px;
+  }
+  .stars { color: var(--accent); font-size: 14px; margin-bottom: 12px; }
+  .testi-text { font-size: 13px; color: var(--gray); line-height: 1.7; margin-bottom: 18px; font-style: italic; }
+  .testi-author { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+  .testi-role { font-size: 10px; color: var(--gray); }
+
+  /* ===== NEWSLETTER ===== */
+  #newsletter {
+    background: var(--accent);
+    color: var(--black);
+    text-align: center;
+    padding: 70px 40px;
+  }
+  #newsletter h2 { font-family: var(--font-head); font-size: 36px; margin-bottom: 10px; }
+  #newsletter p { font-size: 14px; opacity: .7; margin-bottom: 28px; }
+  .nl-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .nl-input {
+    padding: 12px 20px;
+    border: 2px solid var(--black);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 13px;
+    width: 280px;
+    color: var(--black);
+    outline: none;
+  }
+  .nl-input::placeholder { color: rgba(0,0,0,0.5); }
+  .nl-btn {
+    background: var(--black);
+    color: var(--accent);
+    padding: 12px 28px;
+    font-family: var(--font-body);
+    font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    border: 2px solid var(--black);
+    transition: all .2s;
+  }
+  .nl-btn:hover { background: #1a1a1a; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    padding: 60px 40px 30px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+  .footer-brand .logo { font-size: 20px; margin-bottom: 14px; }
+  .footer-brand p { font-size: 12px; color: var(--gray); line-height: 1.7; max-width: 240px; }
+  .footer-col h4 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 10px; }
+  .footer-col a { font-size: 12px; color: var(--gray); transition: color .2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .footer-bottom p { font-size: 11px; color: var(--gray); }
+
+  /* ===== CART SIDEBAR ===== */
+  #cart-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: none;
+    backdrop-filter: blur(4px);
+  }
+  #cart-overlay.open { display: block; }
+  #cart-sidebar {
+    position: fixed; top: 0; right: -420px;
+    width: 420px; height: 100vh;
+    background: var(--dark);
+    border-left: 1px solid var(--border);
+    z-index: 1001;
+    display: flex; flex-direction: column;
+    transition: right .3s ease;
+    overflow: hidden;
+  }
+  #cart-sidebar.open { right: 0; }
+  .cart-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-header h3 { font-family: var(--font-head); font-size: 20px; }
+  #close-cart { font-size: 22px; color: var(--gray); transition: color .2s; }
+  #close-cart:hover { color: var(--white); }
+  #cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+  .cart-empty { text-align: center; color: var(--gray); padding: 60px 20px; font-size: 13px; }
+  .cart-empty .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .cart-item {
+    display: flex; gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ci-icon { font-size: 36px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 4px; }
+  .ci-info { flex: 1; }
+  .ci-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .ci-price { font-size: 12px; color: var(--accent); }
+  .ci-qty { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .qty-btn { width: 24px; height: 24px; border: 1px solid var(--border); background: var(--card); color: var(--white); font-size: 14px; display: flex; align-items: center; justify-content: center; border-radius: 2px; transition: background .2s; }
+  .qty-btn:hover { background: var(--accent); color: var(--black); border-color: var(--accent); }
+  .qty-num { font-size: 13px; min-width: 20px; text-align: center; }
+  .ci-remove { color: var(--gray); font-size: 16px; transition: color .2s; align-self: flex-start; }
+  .ci-remove:hover { color: var(--accent2); }
+  .cart-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .cart-total { display: flex; justify-content: space-between; margin-bottom: 16px; font-family: var(--font-head); font-size: 18px; }
+  .total-amount { color: var(--accent); }
+  .checkout-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--black);
+    padding: 14px;
+    font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    border-radius: 2px;
+    transition: background .2s;
+  }
+  .checkout-btn:hover { background: #d4eb00; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: var(--black);
+    padding: 12px 28px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    border-radius: 100px;
+    z-index: 9999;
+    transition: transform .3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    section { padding: 60px 20px; }
+    #hero { padding: 60px 20px; }
+    .hero-stats { gap: 30px; }
+    .banner-inner { grid-template-columns: 1fr; }
+    .banner-left { padding: 40px 20px; }
+    .banner-right { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    #cart-sidebar { width: 100%; right: -100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Fit<span>Zone</span></div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#newsletter">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button id="cart-btn">🛒 Cart <span id="cart-count">0</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-tag">⚡ Free Shipping on Orders over ₹999</div>
+  <h1>Build Your<br><em>Best Body</em><br>Ever.</h1>
+  <p>Premium gym equipment and sports nutrition — everything you need to crush your fitness goals, delivered to your door.</p>
+  <div class="hero-btns">
+    <a href="#products" class="btn-primary">Shop Now →</a>
+    <a href="#why" class="btn-outline">Our Story</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Products</div></div>
+    <div class="stat-item"><div class="stat-num">25K+</div><div class="stat-label">Customers</div></div>
+    <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner" id="marquee">
+    <span>FREE SHIPPING ABOVE ₹999</span><span>•</span>
+    <span>PREMIUM QUALITY GUARANTEED</span><span>•</span>
+    <span>30-DAY RETURNS</span><span>•</span>
+    <span>COD AVAILABLE</span><span>•</span>
+    <span>AUTHENTIC PRODUCTS ONLY</span><span>•</span>
+    <span>FREE SHIPPING ABOVE ₹999</span><span>•</span>
+    <span>PREMIUM QUALITY GUARANTEED</span><span>•</span>
+    <span>30-DAY RETURNS</span><span>•</span>
+    <span>COD AVAILABLE</span><span>•</span>
+    <span>AUTHENTIC PRODUCTS ONLY</span><span>•</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories" style="padding:28px 40px;">
+  <div class="cat-grid" id="cat-grid">
+    <button class="cat-pill active" data-cat="all">All Products</button>
+    <button class="cat-pill" data-cat="equipment">Gym Equipment</button>
+    <button class="cat-pill" data-cat="protein">Protein Supplements</button>
+    <button class="cat-pill" data-cat="accessories">Accessories</button>
+    <button class="cat-pill" data-cat="cardio">Cardio</button>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-label">// Our Products</div>
+  <div class="section-title">Shop Everything</div>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<!-- FEATURE BANNER -->
+<section id="feature-banner" style="padding:0;">
+  <div class="banner-inner">
+    <div class="banner-left">
+      <div class="section-label">// Featured Deal</div>
+      <h2>Olympic<br>Barbell Set<br><span class="highlight">20% OFF</span> Today</h2>
+      <p>Our premium 20kg Olympic barbell with chrome finish. Perfect for home and commercial gyms. Built to last a lifetime.</p>
+      <a href="#products" class="btn-primary">Grab the Deal →</a>
+    </div>
+    <div class="banner-right">🏋️</div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-label">// Why FitZone</div>
+  <div class="section-title">Built for Athletes</div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">🚀</div>
+      <div class="why-title">Fast Delivery</div>
+      <div class="why-text">Same-day dispatch on orders placed before 2 PM. Pan-India delivery within 3-5 business days.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">✅</div>
+      <div class="why-title">100% Authentic</div>
+      <div class="why-text">Every product sourced directly from certified manufacturers. No counterfeits, ever.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💪</div>
+      <div class="why-title">Expert Guidance</div>
+      <div class="why-text">Free consultation with certified fitness trainers for every purchase above ₹2,999.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔄</div>
+      <div class="why-title">Easy Returns</div>
+      <div class="why-text">Not satisfied? Return within 30 days, no questions asked. Full refund guaranteed.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💳</div>
+      <div class="why-title">Secure Payments</div>
+      <div class="why-text">Pay via UPI, Credit/Debit cards, Net Banking, or Cash on Delivery. 100% secure.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🎯</div>
+      <div class="why-title">Quality Promise</div>
+      <div class="why-text">All equipment tested and certified to international safety standards before listing.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label">// Customer Reviews</div>
+  <div class="section-title">What People Say</div>
+  <div class="testimonials-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Best quality dumbbells I've ever bought. Grip is perfect and they look great in my home gym. FitZone is my go-to store now."</p>
+      <div class="testi-author">Arjun Sharma</div>
+      <div class="testi-role">Bodybuilder, Delhi</div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"The whey protein arrived within 2 days. Taste is amazing and mixability is excellent. Will definitely order again!"</p>
+      <div class="testi-author">Priya Mehta</div>
+      <div class="testi-role">Fitness Enthusiast, Mumbai</div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★☆</div>
+      <p class="testi-text">"My pull-up bar is solid and easy to install. Great instructions included. Very happy with the purchase overall."</p>
+      <div class="testi-author">Rahul Verma</div>
+      <div class="testi-role">CrossFit Athlete, Pune</div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"The resistance bands set is fantastic. Great variety in resistance levels. Super durable and worth every rupee!"</p>
+      <div class="testi-author">Kavya Singh</div>
+      <div class="testi-role">Yoga Instructor, Bangalore</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <h2>Get Fit. Stay Informed.</h2>
+  <p>Subscribe to get exclusive deals, workout tips, and new arrivals straight to your inbox.</p>
+  <div class="nl-form">
+    <input class="nl-input" type="email" placeholder="Enter your email address" id="nl-email"/>
+    <button class="nl-btn" onclick="subscribeNewsletter()">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Fit<span style="color:var(--accent)">Zone</span></div>
+      <p>Your one-stop destination for premium gym equipment and sports nutrition. Empowering India's fitness revolution since 2020.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#products">Gym Equipment</a></li>
+        <li><a href="#products">Protein & Supplements</a></li>
+        <li><a href="#products">Accessories</a></li>
+        <li><a href="#products">Cardio Machines</a></li>
+        <li><a href="#products">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">Returns Policy</a></li>
+        <li><a href="#">Shipping Info</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">FAQs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">📧 hello@fitzone.in</a></li>
+        <li><a href="#">📞 1800-FIT-ZONE</a></li>
+        <li><a href="#">📍 Mohali, Punjab</a></li>
+        <li><a href="#">🕐 Mon–Sat 9AM–7PM</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 FitZone Store. All rights reserved. College Project — E-Commerce Website.</p>
+    <p>Made with ❤️ for Fitness Lovers</p>
+  </div>
+</footer>
+
+<!-- CART OVERLAY -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div id="cart-sidebar">
+  <div class="cart-header">
+    <h3>Your Cart 🛒</h3>
+    <button id="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cart-items">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty.<br>Add some products to get started!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none;">
+    <div class="cart-total">
+      <span>Total</span>
+      <span class="total-amount" id="cart-total">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ===== PRODUCT DATA =====
+const PRODUCTS = [
+  { id:1, name:"Olympic Barbell 20kg",    cat:"equipment",    emoji:"🏋️", price:3499, original:4299, desc:"20kg chrome-plated Olympic barbell. 2.2m length, 28mm grip diameter.", badge:"sale" },
+  { id:2, name:"Adjustable Dumbbell Set", cat:"equipment",    emoji:"💪", price:2999, original:null, desc:"5-25kg adjustable dumbbells with quick-lock mechanism. Set of 2.", badge:"new" },
+  { id:3, name:"Whey Protein 2kg",        cat:"protein",      emoji:"🥛", price:1799, original:2199, desc:"24g protein per serving. Chocolate, Vanilla & Strawberry flavours.", badge:"hot" },
+  { id:4, name:"Pull-Up Bar",             cat:"equipment",    emoji:"🔩", price:699,  original:null, desc:"Heavy-duty doorframe pull-up bar. Supports up to 150kg. No drilling.", badge:"new" },
+  { id:5, name:"Creatine Monohydrate",    cat:"protein",      emoji:"⚗️", price:599,  original:799,  desc:"Pure micronised creatine. Unflavoured. 100 servings per pack.", badge:"sale" },
+  { id:6, name:"Resistance Bands Set",    cat:"accessories",  emoji:"🎯", price:499,  original:null, desc:"Set of 5 resistance bands (10–50 lbs). Anti-snap latex material.", badge:"hot" },
+  { id:7, name:"Treadmill Pro 2000",      cat:"cardio",       emoji:"🏃", price:28999,original:34999,desc:"5.5 HP motor, 0–20 km/h speed, incline 0-15°. Foldable design.", badge:"sale" },
+  { id:8, name:"BCAA Energy Drink",       cat:"protein",      emoji:"🍋", price:899,  original:1099, desc:"7g BCAA per serving with electrolytes. Watermelon & Mango flavours.", badge:null  },
+  { id:9, name:"Gym Gloves Pro",          cat:"accessories",  emoji:"🥊", price:349,  original:null, desc:"Anti-slip padded gloves. Breathable mesh back. S/M/L/XL sizes.", badge:"new" },
+  { id:10,name:"Exercise Bike X500",      cat:"cardio",       emoji:"🚴", price:12999,original:15999,desc:"Magnetic resistance, 8-level adjustment. LCD monitor. Quiet operation.", badge:"sale"},
+  { id:11,name:"Foam Roller Premium",     cat:"accessories",  emoji:"🫷", price:699,  original:null, desc:"High-density EVA foam roller for muscle recovery. 33cm x 14cm.", badge:null  },
+  { id:12,name:"Mass Gainer 3kg",         cat:"protein",      emoji:"🏆", price:1499, original:1899, desc:"62g carbs, 30g protein per serving. Ideal for muscle mass gain.", badge:"hot" },
+];
+
+let cart = [];
+let currentCat = "all";
+
+// ===== RENDER PRODUCTS =====
+function renderProducts() {
+  const grid = document.getElementById("products-grid");
+  const filtered = currentCat === "all" ? PRODUCTS : PRODUCTS.filter(p => p.cat === currentCat);
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-img">
+        ${p.badge ? `<div class="badge badge-${p.badge}">${p.badge.toUpperCase()}</div>` : ""}
+        <span>${p.emoji}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${catLabel(p.cat)}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">
+            ₹${p.price.toLocaleString("en-IN")}
+            ${p.original ? `<s>₹${p.original.toLocaleString("en-IN")}</s>` : ""}
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function catLabel(cat) {
+  const labels = { equipment:"Gym Equipment", protein:"Protein & Supplements", accessories:"Accessories", cardio:"Cardio" };
+  return labels[cat] || cat;
+}
+
+// ===== CART LOGIC =====
+function addToCart(id) {
+  const prod = PRODUCTS.find(p => p.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...prod, qty: 1 });
+  updateCartUI();
+  showToast(`${prod.emoji} ${prod.name} added to cart!`);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartUI();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else updateCartUI();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById("cart-count").textContent = count;
+  document.getElementById("cart-total").textContent = "₹" + total.toLocaleString("en-IN");
+  const itemsEl = document.getElementById("cart-items");
+  const footerEl = document.getElementById("cart-footer");
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Add some products to get started!</p></div>`;
+    footerEl.style.display = "none";
+  } else {
+    footerEl.style.display = "block";
+    itemsEl.innerHTML = cart.map(c => `
+      <div class="cart-item">
+        <div class="ci-icon">${c.emoji}</div>
+        <div class="ci-info">
+          <div class="ci-name">${c.name}</div>
+          <div class="ci-price">₹${c.price.toLocaleString("en-IN")} each</div>
+          <div class="ci-qty">
+            <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+            <span class="qty-num">${c.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+          </div>
+        </div>
+        <button class="ci-remove" onclick="removeFromCart(${c.id})">✕</button>
+      </div>
+    `).join("");
+  }
+}
+
+// ===== OPEN / CLOSE CART =====
+document.getElementById("cart-btn").onclick = openCart;
+function openCart() {
+  document.getElementById("cart-overlay").classList.add("open");
+  document.getElementById("cart-sidebar").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeCart() {
+  document.getElementById("cart-overlay").classList.remove("open");
+  document.getElementById("cart-sidebar").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+// ===== CHECKOUT =====
+function checkout() {
+  if (cart.length === 0) return;
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  alert(`✅ Order Placed!\n\nThank you for shopping at FitZone!\nTotal: ₹${total.toLocaleString("en-IN")}\n\nYour items will be delivered in 3-5 business days.`);
+  cart = [];
+  updateCartUI();
+  closeCart();
+}
+
+// ===== CATEGORY FILTER =====
+document.getElementById("cat-grid").addEventListener("click", function(e) {
+  if (e.target.classList.contains("cat-pill")) {
+    document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    currentCat = e.target.dataset.cat;
+    renderProducts();
+  }
+});
+
+// ===== NEWSLETTER =====
+function subscribeNewsletter() {
+  const email = document.getElementById("nl-email").value.trim();
+  if (!email || !email.includes("@")) { showToast("⚠️ Please enter a valid email!"); return; }
+  showToast("🎉 Subscribed! Welcome to FitZone family!");
+  document.getElementById("nl-email").value = "";
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+// ===== INIT =====
+renderProducts();
+</script>
+</body>
+</html>
